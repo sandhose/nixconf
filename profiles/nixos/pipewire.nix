@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   # Explicitely disable pulseaudio, because we are using pipewire
@@ -9,10 +9,12 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
 
     wireplumber.enable = true;
   };
+
+  # JACK clients can be run through the `pw-jack` wrapper
+  environment.systemPackages = [ pkgs.pipewire.jack ];
 
   security = {
     # Pipewire uses this
