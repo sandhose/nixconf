@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  inputs,
   ...
 }:
 
@@ -15,6 +16,7 @@
     ../../profiles/home-manager
     ../../users/sandhose/nixos-gui.nix
     ../../users/root/nixos.nix
+    inputs.rex.nixosModules.default
   ];
 
   boot.initrd.availableKernelModules = [
@@ -59,16 +61,20 @@
     }
   ];
 
-  # Personal Rex server, reachable on the tailnet through Rex's own embedded
-  # Tailscale node at https://rex-desktop.<tailnet>.ts.net
-  home-manager.users.sandhose.services.rex = {
+  # Rex login server, reachable on the tailnet through the host's own
+  # tailscaled at https://sandhose-desktop.<tailnet>.ts.net:7297. It maps the
+  # Tailscale identity to the local account and hands the connection over to
+  # that account's personal server.
+  services.rex.loginServer = {
     enable = true;
-    tailscale = {
-      enable = true;
-      hostname = "rex-desktop";
-    };
+    accounts.sandhose.principals = [ "tailscale:quentingliech@gmail.com" ];
+    tailscaleServe.enable = true;
   };
-  # Keep the user service (and its sessions) alive while logged out
+  # Keep the personal server running as a user service, so that sessions
+  # survive without any client connected.
+  home-manager.users.sandhose.services.rex.enable = true;
+  # Keep the user service (and its sessions) alive while logged out; the login
+  # server holds no login session open for it.
   users.users.sandhose.linger = true;
 
   powerManagement.cpuFreqGovernor = lib.mkDefault "schedutil";
